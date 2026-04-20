@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Homework Tracker - MVP
 
-## Getting Started
+Current status:
+- Phase 1: scaffold
+- Phase 2: schema/views/seed
+- Phase 3: auth + route guards
+- Phase 4: templates/students/create-class workflow
+- Phase 5: admin dashboard + teacher review + student submissions (text/link/file/mixed)
 
-First, run the development server:
-
+## Environment variables (`.env.local`)
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+STUDENT_SESSION_SECRET=long_random_secret_for_student_session_hashing
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Migrations (run in order)
+- `supabase/migrations/20260414_phase2_schema.sql`
+- `supabase/migrations/20260414_phase3_student_auth.sql`
+- `supabase/migrations/20260414_phase4_workflow.sql`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run via CLI:
+```bash
+supabase db push
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+If CLI is unavailable, run these SQL files manually in Supabase SQL Editor in the same order.
 
-## Learn More
+## Seed demo data
+```bash
+npm run seed
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Run app
+```bash
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Phase 5 routes
+- Admin dashboard tabs: `/admin/dashboard?tab=overview|students|sessions`
+- Template manager: `/admin/templates`
+- Students tools: `/admin/students`
+- Create class + schedule preview: `/admin/classes/new`
+- Teacher classes: `/teacher/classes`
+- Teacher class sessions: `/teacher/classes/[classId]`
+- Teacher submission review: `/teacher/classes/[classId]/sessions/[sessionId]`
+- Student session cards: `/student/portal`
+- Student submission detail: `/student/portal/session/[sessionId]`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Submission status logic
+- `pending`: no submission content and not overdue
+- `late`: no submission content and overdue
+- `submitted`: has content and not yet reviewed
+- `reviewed`: teacher marked reviewed
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Late is computed dynamically from deadline + content, not only stored value.
